@@ -26,6 +26,7 @@ Eine wiederverwendbare Base-Komponente für Settings-Listen im Card-Layout. Redu
 | Input | Type | Default | Beschreibung |
 |-------|------|---------|--------------|
 | `headline` | `string` | **required** | Überschrift der Card |
+| `showHeadline` | `boolean` | `true` | Blendet nur den Überschrifttext und die Trennlinie darunter aus (für Cards in einem Tab, der schon einen Titel trägt); eine projizierte `[headerAction]` und die Suche im Kopf bleiben sichtbar |
 | `addLabel` | `string` | `'Hinzufügen'` | Label des Add-Buttons |
 | `showAddButton` | `boolean` | `true` | Add-Button anzeigen |
 | `showHeader` | `boolean` | `false` | Table-Header-Slot anzeigen |

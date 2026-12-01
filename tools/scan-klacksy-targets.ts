@@ -115,13 +115,15 @@ const SETTINGS_TARGET_SECTIONS_FILE = resolve(
   UI_ROOT,
   'src/app/presentation/workplace/settings/settings-home/settings-target-sections.constants.ts',
 );
-const SETTINGS_HOME_DIR = 'src/app/presentation/workplace/settings/settings-home';
+const SETTINGS_DIR = 'src/app/presentation/workplace/settings';
+const SETTINGS_HOME_DIR = `${SETTINGS_DIR}/settings-home`;
 const SETTINGS_HOME_SOURCE_FILES: ReadonlySet<string> = new Set([
   `${SETTINGS_HOME_DIR}/settings-home.component.html`,
   `${SETTINGS_HOME_DIR}/settings-work-section/settings-work-section.component.html`,
   `${SETTINGS_HOME_DIR}/settings-compliance-section/settings-compliance-section.component.html`,
   `${SETTINGS_HOME_DIR}/settings-klacksy-section/settings-klacksy-section.component.html`,
   `${SETTINGS_HOME_DIR}/settings-external-services-section/settings-external-services-section.component.html`,
+  `${SETTINGS_DIR}/ai-tool-connections/ai-tool-connections.component.html`,
 ]);
 const SETTINGS_HOME_NON_COLLAPSIBLE_TARGET_ALLOWLIST: ReadonlySet<string> = new Set([]);
 const ROUTE_QUERY_STRING_SEPARATOR = '?';

@@ -1,0 +1,140 @@
+<div id="ai-tool-connections-header" class="container-header">
+  {{ "setting.aiToolConnections.headline" | translate }}
+</div>
+
+<div id="ai-tool-connections-line" class="container-line"></div>
+
+<div class="standard-tabs-header">
+  <ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <a
+        id="ai-tool-connections-tab-connect"
+        class="nav-link"
+        [class.active]="activeTab() === 'connect'"
+        role="tab"
+        aria-controls="ai-tool-connections-panel"
+        [attr.aria-selected]="activeTab() === 'connect'"
+        tabindex="0"
+        (click)="setTab('connect')"
+        (keydown.enter)="onTabKey($event, 'connect')"
+        (keydown.space)="onTabKey($event, 'connect')"
+      >
+        {{ "setting.aiToolConnections.tab.connect" | translate }}
+      </a>
+    </li>
+    <li class="nav-item" role="presentation">
+      <a
+        id="ai-tool-connections-tab-tools"
+        class="nav-link"
+        [class.active]="activeTab() === 'tools'"
+        role="tab"
+        aria-controls="ai-tool-connections-panel"
+        [attr.aria-selected]="activeTab() === 'tools'"
+        tabindex="0"
+        data-klacksy-target="personal-access-tokens"
+        data-klacksy-label-key="settings.personalAccessTokens"
+        data-klacksy-category="settings.admin"
+        data-klacksy-route="/workplace/settings"
+        data-klacksy-required-permission="Admin"
+        (click)="setTab('tools')"
+        (keydown.enter)="onTabKey($event, 'tools')"
+        (keydown.space)="onTabKey($event, 'tools')"
+      >
+        {{ "setting.aiToolConnections.tab.tools" | translate }}
+      </a>
+    </li>
+    <li class="nav-item" role="presentation">
+      <a
+        id="ai-tool-connections-tab-rules"
+        class="nav-link"
+        [class.active]="activeTab() === 'rules'"
+        role="tab"
+        aria-controls="ai-tool-connections-panel"
+        [attr.aria-selected]="activeTab() === 'rules'"
+        tabindex="0"
+        data-klacksy-target="oauth-connections"
+        data-klacksy-label-key="settings.oauthConnections"
+        data-klacksy-category="settings.admin"
+        data-klacksy-route="/workplace/settings"
+        data-klacksy-required-permission="Admin"
+        (click)="setTab('rules')"
+        (keydown.enter)="onTabKey($event, 'rules')"
+        (keydown.space)="onTabKey($event, 'rules')"
+      >
+        {{ "setting.aiToolConnections.tab.rules" | translate }}
+      </a>
+    </li>
+  </ul>
+</div>
+
+<div
+  id="ai-tool-connections-panel"
+  class="standard-tab-body"
+  role="tabpanel"
+  [attr.aria-labelledby]="'ai-tool-connections-tab-' + activeTab()"
+>
+  @switch (activeTab()) {
+    @case ("connect") {
+      <div id="ai-tool-connections-connect">
+        <p id="ai-tool-connections-intro" class="hint-text">{{ "setting.aiToolConnections.connect.intro" | translate }}</p>
+
+        @if (isSignInOff()) {
+          <div id="ai-tool-connections-off-notice" class="alert alert-warning notice" role="status">
+            {{ "setting.aiToolConnections.connect.off-notice" | translate }}
+          </div>
+        }
+
+        <div class="address-block">
+          <label for="ai-tool-connections-address">{{ "setting.aiToolConnections.connect.address-label" | translate }}</label>
+          <div class="address-group">
+            <input
+              id="ai-tool-connections-address"
+              type="text"
+              class="form-control address-value"
+              readonly
+              [value]="endpointUrl()"
+              [attr.aria-busy]="isEndpointLoading()"
+            />
+            <button
+              id="ai-tool-connections-copy-btn"
+              type="button"
+              class="btn copy-btn"
+              [disabled]="!endpointUrl()"
+              (click)="onCopyAddress()"
+            >
+              <app-icon-copy-grey />
+              {{ "setting.aiToolConnections.connect.copy" | translate }}
+            </button>
+          </div>
+          @if (isEndpointFailed()) {
+            <span id="ai-tool-connections-address-error" class="validation-error" role="alert">
+              {{ "setting.aiToolConnections.connect.address-error" | translate }}
+            </span>
+          }
+        </div>
+
+        @if (isEndpointLoopback()) {
+          <div id="ai-tool-connections-loopback-hint" class="alert alert-info notice" role="note">
+            {{ "setting.aiToolConnections.connect.loopback-hint" | translate }}
+          </div>
+        }
+
+        <section id="ai-tool-connections-internet" class="connect-block">
+          <h4 class="block-title">{{ "setting.aiToolConnections.connect.internet-title" | translate }}</h4>
+          <p class="block-text">{{ "setting.aiToolConnections.connect.internet-text" | translate }}</p>
+        </section>
+
+        <section id="ai-tool-connections-local" class="connect-block">
+          <h4 class="block-title">{{ "setting.aiToolConnections.connect.local-title" | translate }}</h4>
+          <p class="block-text">{{ "setting.aiToolConnections.connect.local-text" | translate }}</p>
+        </section>
+      </div>
+    }
+    @case ("tools") {
+      <app-personal-access-tokens id="ai-tool-connections-tools" />
+    }
+    @case ("rules") {
+      <app-oauth-connection-settings id="ai-tool-connections-rules" />
+    }
+  }
+</div>

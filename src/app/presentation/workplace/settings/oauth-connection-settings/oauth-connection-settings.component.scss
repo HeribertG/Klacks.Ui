@@ -1,20 +1,12 @@
 @use "../../../../../assets/standard-styles/standard-controls.scss";
 @use "../../../../../assets/standard-styles/standard-card-interior.scss";
-@use "../../../../../assets/standard-styles/standard-tabs.scss";
 @use "../../../../../assets/standard-styles/colors.scss";
 
-.first {
-  padding-top: 10px;
-  margin-inline-start: 30px;
-  padding-inline-end: 40px;
+:host {
+  display: block;
 }
 
 input[type="text"] {
-  width: 420px;
-  max-width: 100%;
-}
-
-select {
   width: 420px;
   max-width: 100%;
 }
@@ -45,6 +37,25 @@ select {
 
 .secondColumn {
   margin-inline-start: 16px;
+}
+
+.targets-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: var(--fontSizeLabel);
+  font-weight: 600;
+  color: var(--colorWorkplaceHeadline);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--colorFocus);
+    outline-offset: 2px;
+  }
 }
 
 .target-list {

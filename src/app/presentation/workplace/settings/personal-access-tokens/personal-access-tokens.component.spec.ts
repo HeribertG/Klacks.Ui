@@ -118,6 +118,17 @@ describe('PersonalAccessTokensComponent', () => {
   });
 
   describe('Initialization', () => {
+    it('should render the token card without a headline of its own', () => {
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('#personal-access-tokens-card')).not.toBeNull();
+      expect(root.querySelector('#personal-access-tokens-header')).toBeNull();
+      expect(root.querySelector('.container-header')).toBeNull();
+    });
+
     it('should load tokens on init', () => {
       // Act
       fixture.detectChanges();

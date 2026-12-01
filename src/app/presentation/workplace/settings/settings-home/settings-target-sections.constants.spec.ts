@@ -12,6 +12,7 @@ import { SETTINGS_TARGET_SECTIONS } from './settings-target-sections.constants';
 import { SETTINGS_EXPERT_MODE_SECTIONS } from './settings-expert-mode.constants';
 import { PAGE_EXPLAIN_ROUTES, PAGE_EXPLAIN_TARGETS } from 'src/app/domain/constants/page-explain-icons.constants';
 import { ERP_DROP_POINTS_TAB_TARGETS } from '../erp-drop-points/erp-drop-points-target.constants';
+import { AI_TOOL_CONNECTIONS_TAB_TARGETS } from '../ai-tool-connections/ai-tool-connections-target.constants';
 import {
   CLIENT_IMPORT_CARD_TAB_TARGETS,
   CLIENT_IMPORT_MODAL_TARGETS,
@@ -20,10 +21,13 @@ import {
 const ERP_UPLOAD_ZONE_TARGET = 'erp-drop-points-upload-zone';
 const CLIENT_IMPORT_TARGET = 'client-import';
 const IMPORT_SECTION = 'import';
+const SYSTEM_SECTION = 'system';
+const AI_TOOL_CONNECTIONS_TARGET = 'ai-tool-connections';
 const SETTINGS_ROUTE = '/workplace/settings';
 const SPEC_DIR = dirname(fileURLToPath(import.meta.url));
 const SETTINGS_HOME_TEMPLATE_FILES = [
   'settings-home.component.html',
+  '../ai-tool-connections/ai-tool-connections.component.html',
   'settings-work-section/settings-work-section.component.html',
   'settings-compliance-section/settings-compliance-section.component.html',
   'settings-klacksy-section/settings-klacksy-section.component.html',
@@ -59,6 +63,25 @@ describe('SETTINGS_TARGET_SECTIONS', () => {
     for (const target of [...Object.keys(CLIENT_IMPORT_CARD_TAB_TARGETS), ...CLIENT_IMPORT_MODAL_TARGETS]) {
       expect(SETTINGS_TARGET_SECTIONS[target], target).toBe(IMPORT_SECTION);
     }
+  });
+
+  it('opens the system section in expert mode for the AI tool connections card', () => {
+    expect(SETTINGS_TARGET_SECTIONS[AI_TOOL_CONNECTIONS_TARGET]).toBe(SYSTEM_SECTION);
+    expect(SETTINGS_EXPERT_MODE_SECTIONS.has(SYSTEM_SECTION)).toBe(true);
+  });
+
+  it('lists every tab-opening target of the AI tool connections card literally in the source-text parsed section map', () => {
+    expect(Object.keys(AI_TOOL_CONNECTIONS_TAB_TARGETS).length).toBeGreaterThan(0);
+    for (const target of Object.keys(AI_TOOL_CONNECTIONS_TAB_TARGETS)) {
+      expect(SETTINGS_TARGET_SECTIONS[target], target).toBe(SYSTEM_SECTION);
+    }
+  });
+
+  it('keeps the explain targets of the former token and OAuth cards on the tab-opening targets', () => {
+    const explainTargets = Object.fromEntries(settingsExplainTargets());
+
+    expect(AI_TOOL_CONNECTIONS_TAB_TARGETS[explainTargets['explain_personal_access_tokens']]).toBe('tools');
+    expect(AI_TOOL_CONNECTIONS_TAB_TARGETS[explainTargets['explain_oauth_connections']]).toBe('rules');
   });
 
   it('opens the section of every settings card an explain skill scrolls to', () => {

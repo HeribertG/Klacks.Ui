@@ -19,6 +19,7 @@ import { SearchInputComponent } from 'src/app/presentation/shared/search-input/s
 })
 export class SettingsListCardComponent {
   readonly headline = input('');
+  readonly showHeadline = input(true);
   readonly addLabel = input('Hinzufügen');
   readonly showAddButton = input(true);
   readonly showHeader = input(false);

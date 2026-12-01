@@ -8,12 +8,14 @@
           [placeholderKey]="searchPlaceholderKey()"
           (valueChange)="headerSearchChange.emit($event)"
       ></app-search-input>
-    } @else {
+    } @else if (showHeadline()) {
       <div [id]="idPrefix() + '-header'" class="container-header">{{ headline() }}</div>
     }
     <ng-content select="[headerAction]"></ng-content>
   </div>
-  <div class="container-line"></div>
+  @if (showHeadline() || showSearchInHeader()) {
+    <div class="container-line"></div>
+  }
 
   @if (showHeader()) {
     <ng-content select="[header]"></ng-content>

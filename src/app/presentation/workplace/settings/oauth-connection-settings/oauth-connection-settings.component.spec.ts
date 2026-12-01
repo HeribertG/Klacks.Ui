@@ -20,7 +20,16 @@ describe('OAuthConnectionSettingsComponent', () => {
 
   const element = <T extends HTMLElement>(selector: string): T => root.querySelector(selector) as T;
 
+  const openTargets = (): void => {
+    const toggle = element<HTMLButtonElement>('#oauth-connection-targets-toggle');
+    if (toggle.getAttribute('aria-expanded') !== 'true') {
+      toggle.click();
+      fixture.detectChanges();
+    }
+  };
+
   const typeTarget = (value: string): void => {
+    openTargets();
     const input = element<HTMLInputElement>('#oauthConnectionNewTarget');
     input.value = value;
     input.dispatchEvent(new Event('input'));
@@ -57,27 +66,102 @@ describe('OAuthConnectionSettingsComponent', () => {
     root = fixture.nativeElement as HTMLElement;
   });
 
-  it('shows the server defaults: trusted mode, both switches on, no own targets', () => {
-    expect(element<HTMLSelectElement>('#oauthConnectionMode').value).toBe('trusted');
+  it('shows the server defaults: sign-in switched on, both switches on, no own targets, targets area collapsed', () => {
+    expect(element<HTMLInputElement>('#oauthConnectionMode').checked).toBe(true);
     expect(element<HTMLInputElement>('#oauthConnectionAllowLoopback').checked).toBe(true);
     expect(element<HTMLInputElement>('#oauthConnectionAllowWrite').checked).toBe(true);
+    expect(element('#oauth-connection-targets')).toBeNull();
+
+    openTargets();
+
     expect(element('#oauth-connection-targets-empty-row')).not.toBeNull();
     expect(element('#oauth-connection-target-list')).toBeNull();
   });
 
-  it('writes the mode and both switches into the settings group and bumps the change trigger', () => {
-    const select = element<HTMLSelectElement>('#oauthConnectionMode');
-    select.value = 'off';
-    select.dispatchEvent(new Event('change'));
+  it('renders the main switch as a checkbox and no mode dropdown', () => {
+    expect(element<HTMLInputElement>('#oauthConnectionMode').type).toBe('checkbox');
+    expect(root.querySelector('select')).toBeNull();
+  });
+
+  it('shows the counter of the own targets in the header of the collapsed area', () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { 'setting.oauthConnection.targets.header': 'Allow further tools ({{count}} / {{max}})' });
+    translate.use('en');
+    settings.set({ ...new OAuthConnectionSettings(), customTargets: ['https://a.example.com', 'https://b.example.com'] });
+    fixture.detectChanges();
+
+    expect(element('#oauth-connection-targets-toggle').textContent?.trim()).toBe(
+      `Allow further tools (2 / ${OAUTH_CUSTOM_TARGET_MAX_ENTRIES})`,
+    );
+  });
+
+  it('expands and collapses the targets area and reports it through aria-expanded', () => {
+    const toggle = element<HTMLButtonElement>('#oauth-connection-targets-toggle');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.hasAttribute('aria-controls')).toBe(false);
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(element('#oauth-connection-targets')).not.toBeNull();
+    expect(toggle.getAttribute('aria-controls')).toBe('oauth-connection-targets');
+    expect(root.querySelector(`#${toggle.getAttribute('aria-controls')}`)).not.toBeNull();
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(element('#oauth-connection-targets')).toBeNull();
+    expect(toggle.hasAttribute('aria-controls')).toBe(false);
+  });
+
+  it('does not render a card headline of its own', () => {
+    expect(element('.container-header')).toBeNull();
+  });
+
+  it('writes both switches and the mode into the settings group and bumps the change trigger', () => {
     const loopback = element<HTMLInputElement>('#oauthConnectionAllowLoopback');
     loopback.checked = false;
     loopback.dispatchEvent(new Event('change'));
     const write = element<HTMLInputElement>('#oauthConnectionAllowWrite');
     write.checked = false;
     write.dispatchEvent(new Event('change'));
+    const enabled = element<HTMLInputElement>('#oauthConnectionMode');
+    enabled.checked = false;
+    enabled.dispatchEvent(new Event('change'));
 
     expect(settings()).toEqual({ mode: 'off', allowLoopback: false, allowWrite: false, customTargets: [] });
     expect(changeTrigger()).toBe(3);
+  });
+
+  it('renders only the main switch and its hint while the sign-in page is switched off', () => {
+    const enabled = element<HTMLInputElement>('#oauthConnectionMode');
+    enabled.checked = false;
+    enabled.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(element<HTMLInputElement>('#oauthConnectionMode').checked).toBe(false);
+    expect(element('#oauth-connection-mode-hint-row')).not.toBeNull();
+    expect(element('#oauthConnectionAllowWrite')).toBeNull();
+    expect(element('#oauthConnectionAllowLoopback')).toBeNull();
+    expect(element('#oauth-connection-targets-toggle')).toBeNull();
+    expect(element('#oauthConnectionNewTarget')).toBeNull();
+  });
+
+  it('renders the other controls again when the sign-in page is switched back on', () => {
+    settings.set({ ...new OAuthConnectionSettings(), mode: 'off' });
+    fixture.detectChanges();
+    expect(element('#oauthConnectionAllowWrite')).toBeNull();
+
+    const enabled = element<HTMLInputElement>('#oauthConnectionMode');
+    enabled.checked = true;
+    enabled.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(settings().mode).toBe('trusted');
+    expect(element('#oauthConnectionAllowWrite')).not.toBeNull();
+    expect(element('#oauth-connection-targets-toggle')).not.toBeNull();
   });
 
   it('adds a valid target in its canonical form, clears the input and lists it', () => {
@@ -143,6 +227,7 @@ describe('OAuthConnectionSettingsComponent', () => {
       customTargets: Array.from({ length: OAUTH_CUSTOM_TARGET_MAX_ENTRIES }, (_, index) => `https://t${index}.example.com`),
     });
     fixture.detectChanges();
+    openTargets();
 
     expect(element<HTMLInputElement>('#oauthConnectionNewTarget').disabled).toBe(true);
     expect(element<HTMLButtonElement>('#oauth-connection-target-add-btn').disabled).toBe(true);
@@ -158,6 +243,7 @@ describe('OAuthConnectionSettingsComponent', () => {
   it('removes a target from the list', () => {
     settings.set({ ...new OAuthConnectionSettings(), customTargets: ['https://a.example.com', 'https://b.example.com'] });
     fixture.detectChanges();
+    openTargets();
 
     element<HTMLButtonElement>('#oauth-connection-target-list .target-remove').click();
     fixture.detectChanges();
@@ -173,6 +259,7 @@ describe('OAuthConnectionSettingsComponent', () => {
     translate.use('en');
     settings.set({ ...new OAuthConnectionSettings(), customTargets: ['https://a.example.com'] });
     fixture.detectChanges();
+    openTargets();
 
     expect(element<HTMLButtonElement>('#oauth-connection-target-list .target-remove').getAttribute('aria-label')).toBe(
       'Remove target https://a.example.com',
@@ -180,6 +267,7 @@ describe('OAuthConnectionSettingsComponent', () => {
   });
 
   it('marks the input as invalid and links it to the message only while a message is shown', () => {
+    openTargets();
     const input = element<HTMLInputElement>('#oauthConnectionNewTarget');
     expect(input.hasAttribute('aria-invalid')).toBe(false);
     expect(input.hasAttribute('aria-describedby')).toBe(false);

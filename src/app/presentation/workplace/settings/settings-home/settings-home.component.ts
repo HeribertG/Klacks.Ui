@@ -1,7 +1,7 @@
 // Copyright (c) Heribert Gasparoli. SPDX-License-Identifier: AGPL-3.0-only
 
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { ChangeDetectorRef, Component, ChangeDetectionStrategy, DestroyRef, effect, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { TranslateModule } from '@ngx-translate/core';
@@ -50,8 +50,7 @@ import { ExportFormatOverridesSettingComponent } from '../export-format-override
 import { UpdatesSettingComponent } from '../updates-setting/updates-setting.component';
 import { QualificationsComponent } from '../qualifications/qualifications.component';
 import { ClientImportCardComponent } from '../client-import-card/client-import-card.component';
-import { PersonalAccessTokensComponent } from '../personal-access-tokens/personal-access-tokens.component';
-import { OAuthConnectionSettingsComponent } from '../oauth-connection-settings/oauth-connection-settings.component';
+import { AiToolConnectionsComponent } from '../ai-tool-connections/ai-tool-connections.component';
 import { IconCollapseAllGreyComponent } from 'src/app/presentation/icons/icon-collapse-all-grey.component';
 import { IconExpandAllGreyComponent } from 'src/app/presentation/icons/icon-expand-all-grey.component';
 import { EVENT_BUS_TOKEN } from 'src/app/domain/interfaces/event-bus.interface';
@@ -116,8 +115,7 @@ import { SETTINGS_EXPERT_MODE_CARD_TARGETS, SETTINGS_EXPERT_MODE_SECTIONS } from
     UpdatesSettingComponent,
     QualificationsComponent,
     ClientImportCardComponent,
-    PersonalAccessTokensComponent,
-    OAuthConnectionSettingsComponent,
+    AiToolConnectionsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -154,6 +152,8 @@ export class SettingsHomeComponent implements OnInit {
     system: true,
   };
 
+  readonly requestedKlacksyTarget = signal<string | null>(null);
+
   isChecked =
     this.onboardingService.isTourActive() ||
     this.expertModeService.isEnabled();
@@ -177,6 +177,7 @@ export class SettingsHomeComponent implements OnInit {
             this.setExpertMode(true);
           }
           this.sections[section] = true;
+          this.requestedKlacksyTarget.set(target);
           this.changeDetectorRef.markForCheck();
         }
       });

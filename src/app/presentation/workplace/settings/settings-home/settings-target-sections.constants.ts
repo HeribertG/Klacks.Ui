@@ -80,6 +80,7 @@ export const SETTINGS_TARGET_SECTIONS: Record<string, string> = {
   'language-plugins': 'plugins',
   'feature-plugins': 'plugins',
   'updates': 'system',
+  'ai-tool-connections': 'system',
   'personal-access-tokens': 'system',
   'oauth-connections': 'system',
 };

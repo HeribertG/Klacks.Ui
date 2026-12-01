@@ -31,15 +31,8 @@ import { readScenarioVariantConflictKey } from 'src/app/domain/models/schedule/s
 import { isShiftEndDateRefusal } from 'src/app/domain/helpers/shift-end-date-refusal.helper';
 import { codedRefusalToast } from 'src/app/domain/helpers/coded-refusal-toast.helper';
 import { GEO_SERVICES_INTERCEPTOR_PASS_THROUGH_PATHS } from 'src/app/domain/constants/geo-services-api.constants';
-import { AUTOFILL_RUNS_ACTIVE_PATH } from 'src/app/domain/constants/autofill-run-presence.constants';
-import { EXPLAIN_OFFERS_PATH } from 'src/app/domain/constants/explain-offer.constants';
-import { ERP_DROP_FOLDER_PATH, ERP_DROP_POINT_FILES_PATH } from 'src/app/domain/constants/erp-import-file.constants';
 import { SttErrorCodes } from 'src/app/domain/constants/speech-constants';
-import { PLAYGROUND_STATUS_PATH } from 'src/app/domain/constants/playground.constants';
-import { ACCOUNT_LOGOUT_PATH } from 'src/app/domain/constants/auth-request.constants';
-import { STAND_IN_API_PATH } from 'src/app/domain/constants/stand-in.constants';
-import { DIRECTORY_ACCOUNTS_API_SEGMENT } from 'src/app/domain/constants/identity-provider.constants';
-import { ENGINE_UPGRADE_API_PATH } from 'src/app/domain/constants/engine-upgrade.constants';
+import { QUIET_CALLER_HANDLED_PATHS } from './quiet-caller-handled-paths.constants';
 import { readAddressValidationFailure } from 'src/app/domain/helpers/address-validation-failure.helper';
 import { playgroundHttpErrorI18nKey } from 'src/app/domain/helpers/playground-token-limit.helper';
 import { isBackendUnreachableError } from 'src/app/domain/helpers/backend-unreachable.helper';
@@ -60,7 +53,6 @@ import { IToastAction } from '../toast/toast-action.interface';
 import {
   SETUP_COMPLETE_FIRST_START_API_SEGMENT,
   SETUP_COMPLETE_OWN_ADMIN_API_SEGMENT,
-  SETUP_FIRST_START_STATUS_API_SEGMENT,
   SETUP_STATUS_API_SEGMENT,
 } from 'src/app/domain/constants/setup.constants';
 import {
@@ -78,22 +70,8 @@ export class ResponseInterceptor implements HttpInterceptor {
   private backendAvailabilityService = inject(BackendAvailabilityService);
   private injector = inject(Injector);
 
-  private static readonly KNOWLEDGE_INDEX_SYNC_STATUS_PATH = 'knowledge-index/sync-status';
   private static readonly SEAL_PERIOD_PATH = 'PeriodClosing/Seal';
   private static readonly CONFIRM_WORK_PATH_PATTERN = /Works\/[^/]+\/Confirm(\?|$)/;
-  private static readonly QUIET_CALLER_HANDLED_PATHS: readonly string[] = [
-    ResponseInterceptor.KNOWLEDGE_INDEX_SYNC_STATUS_PATH,
-    AUTOFILL_RUNS_ACTIVE_PATH,
-    EXPLAIN_OFFERS_PATH,
-    ERP_DROP_POINT_FILES_PATH,
-    ERP_DROP_FOLDER_PATH,
-    PLAYGROUND_STATUS_PATH,
-    ACCOUNT_LOGOUT_PATH,
-    STAND_IN_API_PATH,
-    SETUP_FIRST_START_STATUS_API_SEGMENT,
-    DIRECTORY_ACCOUNTS_API_SEGMENT,
-    ENGINE_UPGRADE_API_PATH,
-  ];
   private static readonly KLACKSY_LEARNING_PASS_THROUGH_STATUS_CODES = [
     HttpStatusCode.BadRequest,
     HttpStatusCode.NotFound,
@@ -175,7 +153,7 @@ export class ResponseInterceptor implements HttpInterceptor {
   // its failure is never shown.
   private isQuietCallerHandledRequest(error: HttpErrorResponse): boolean {
     const url = error.url || '';
-    return ResponseInterceptor.QUIET_CALLER_HANDLED_PATHS.some((path) => url.includes(path));
+    return QUIET_CALLER_HANDLED_PATHS.some((path) => url.includes(path));
   }
 
   // The public playground answers a spent budget (429), a blocked function (403) and an over-long prompt (400) with

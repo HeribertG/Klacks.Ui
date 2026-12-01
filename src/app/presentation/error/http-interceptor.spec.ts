@@ -69,6 +69,7 @@ const SEAL_PERIOD_URL = '/api/backend/PeriodClosing/Seal';
 const CONFIRM_WORK_URL = '/api/backend/Works/3f2b8c1e-0d4a-4b6e-9f1a-2c3d4e5f6a7b/Confirm';
 const EXPLAIN_OFFER_STATE_URL = '/api/backend/assistant/explain-offers/shift-holiday-options';
 const ENGINE_UPGRADE_URL = '/api/backend/update/EngineUpgrade';
+const MCP_ENDPOINT_URL = '/api/backend/personal-access-tokens/mcp-endpoint';
 const FORBIDDEN = { status: 403, statusText: 'Forbidden' };
 const QUIET_POLL_FAILURE_RESPONSES = [NOT_FOUND, FORBIDDEN, SERVER_ERROR];
 
@@ -1071,6 +1072,22 @@ describe('ResponseInterceptor', () => {
 
       // Act
       httpMock.expectOne(ENGINE_UPGRADE_URL).flush(null, response);
+
+      // Assert
+      expect(toastShowService.showError).not.toHaveBeenCalled();
+      expect(workplaceStateService.isDirty).toBe(true);
+      expect(captured.status).toBe(response.status);
+    });
+  });
+
+  describe('MCP endpoint pass-through (the AI tool connections card reports a failed address itself)', () => {
+    it.each([FORBIDDEN, SERVER_ERROR])('neither toasts nor clears the unsaved-changes flag for a $status', (response) => {
+      // Arrange
+      workplaceStateService.isDirty = true;
+      const captured = expectRequestToFail(MCP_ENDPOINT_URL);
+
+      // Act
+      httpMock.expectOne(MCP_ENDPOINT_URL).flush(null, response);
 
       // Assert
       expect(toastShowService.showError).not.toHaveBeenCalled();
