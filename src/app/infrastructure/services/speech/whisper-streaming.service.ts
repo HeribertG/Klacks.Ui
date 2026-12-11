@@ -3,12 +3,16 @@
 /**
  * Local in-browser Whisper STT: loads the ONNX whisper-tiny model, records microphone
  * audio and transcribes it either as a whole blob or chunk-wise on detected silence.
+ * env.useWasmCache stays false: the cached WASM factory would be imported from a blob: URL,
+ * which the script-src of every deployed Content-Security-Policy blocks.
  * @param silenceDurationMs - Silence duration before a chunk is transcribed; fed from the shared speech settings
  */
 import { Injectable, signal } from '@angular/core';
 import type { AutomaticSpeechRecognitionOutput, AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
 import { Subject, Observable } from 'rxjs';
 import { SpeechDefaults } from 'src/app/domain/constants/speech-defaults.constants';
+
+const WHISPER_TOTAL_PROGRESS_STATUS = 'progress_total';
 
 @Injectable({
   providedIn: 'root',
@@ -109,6 +113,7 @@ export class WhisperStreamingService {
 
       env.allowLocalModels = false;
       env.useBrowserCache = true;
+      env.useWasmCache = false;
 
       const createdPipeline = await pipelineFunc(
         'automatic-speech-recognition',
@@ -117,7 +122,7 @@ export class WhisperStreamingService {
           dtype: 'fp32',
           device: 'wasm',
           progress_callback: (progress) => {
-            if (progress && 'progress' in progress && typeof progress.progress === 'number') {
+            if (progress.status === WHISPER_TOTAL_PROGRESS_STATUS) {
               this.loadProgress.set(Math.round(progress.progress));
             }
           },

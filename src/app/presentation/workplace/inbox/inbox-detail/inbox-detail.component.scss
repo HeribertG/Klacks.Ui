@@ -104,6 +104,9 @@
   overflow-wrap: break-word;
   word-break: break-word;
   overflow-y: auto;
+  // Security: both lines keep sender-controlled mail HTML inside this box (fixed/absolute overlays).
+  contain: paint;
+  position: relative;
 }
 
 .no-body {

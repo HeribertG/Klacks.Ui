@@ -47,6 +47,9 @@
 .editable-note {
   outline: none;
   overflow-y: auto;
+  // Security: both lines keep stored rich text inside the editor box (fixed/absolute overlays).
+  contain: paint;
+  position: relative;
   text-align: start;
   color: var(--standartTextColor);
   background-color: var(--standartTextBackground);

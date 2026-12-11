@@ -46,9 +46,9 @@ Versions as declared in `package.json`.
 | UI / styling | Bootstrap `^5.3.3`, `@ng-bootstrap/ng-bootstrap` `^21.0.0`, SCSS (`sass` `^1.85.0`) |
 | i18n | `@ngx-translate/core` `^15.0.0` with runtime JSON loading |
 | Diagrams / editor | `fabric` `^7.4.0` (floor plan plugin), `jspdf` `^4.2.0`, `file-saver` `^2.0.5` |
-| Speech | `@huggingface/transformers` `^3.8.1` (in-browser Whisper for the default `browser` STT engine) |
+| Speech | `@huggingface/transformers` `^4.3.2` (in-browser Whisper for the default `browser` STT engine) |
 | Dates | `date-fns` `^4.1.0` |
-| Sanitizing | `dompurify` `^3.4.12` |
+| Sanitizing | `dompurify` `^3.5.0` |
 | Tests | Vitest `^4.0.14` with jsdom `^27.2.0` |
 | Lint | ESLint `^9.28.0` with `angular-eslint` `^22.0.0` |
 

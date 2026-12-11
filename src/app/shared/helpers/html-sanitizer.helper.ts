@@ -13,9 +13,29 @@
  * The style ATTRIBUTE stays allowed on purpose: the rich text editor produces
  * inline styles for text alignment, and stripping them would both lose existing
  * formatting and make InitContentDirective rewrite innerHTML on every keystroke.
+ * Only the declarations that leave the container are removed (confineInlineStyle).
+ *
+ * The class attribute is removed: with the sender's style blocks gone, a class can
+ * only match the host application's CSS (for example Bootstrap's position-fixed),
+ * which rebuilds a full page overlay without any inline style. The attributes that
+ * open a popover or a modal dialog are removed because the top layer ignores every
+ * containment of the rendering container.
+ *
+ * id, name and for are removed: a label pointing at a host control activates it from
+ * inside the content whatever the container confines, and a stored id can take the
+ * place of a host element in document.getElementById. SANITIZE_NAMED_PROPS is not an
+ * option, it prefixes again on every pass and InitContentDirective needs a stable result.
+ *
+ * Every link opens in a new tab with rel="noopener noreferrer" (openLinkInNewTab);
+ * target is allowed only so that this value keeps its place on a second pass.
+ *
+ * A private DOMPurify instance carries the hooks, so jsPDF, which shares the default
+ * instance, is not affected.
  */
 
 import DOMPurify from 'dompurify';
+import { confineInlineStyle } from './inline-style-confinement.helper';
+import { openLinkInNewTab } from './link-new-tab.helper';
 
 const FORBIDDEN_TAGS = [
   'style',
@@ -31,7 +51,27 @@ const FORBIDDEN_TAGS = [
   'base',
   'link',
   'meta',
+  'dialog',
 ];
+
+const FORBIDDEN_ATTRIBUTES = [
+  'class',
+  'id',
+  'name',
+  'for',
+  'popover',
+  'popovertarget',
+  'popovertargetaction',
+  'command',
+  'commandfor',
+  'interestfor',
+];
+
+const ADDED_ATTRIBUTES = ['target'];
+
+const storedHtmlPurifier = DOMPurify(window);
+storedHtmlPurifier.addHook('afterSanitizeAttributes', confineInlineStyle);
+storedHtmlPurifier.addHook('afterSanitizeAttributes', openLinkInNewTab);
 
 /**
  * Sanitises HTML that was stored by one user and is rendered for another.
@@ -44,8 +84,10 @@ export function sanitizeStoredHtml(html: string): string {
     return '';
   }
 
-  return DOMPurify.sanitize(html, {
+  return storedHtmlPurifier.sanitize(html, {
     FORBID_TAGS: FORBIDDEN_TAGS,
+    FORBID_ATTR: FORBIDDEN_ATTRIBUTES,
+    ADD_ATTR: ADDED_ATTRIBUTES,
     ALLOW_DATA_ATTR: false,
   });
 }
