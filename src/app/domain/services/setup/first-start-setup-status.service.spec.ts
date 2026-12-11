@@ -46,6 +46,47 @@ describe('FirstStartSetupStatusService', () => {
     service.markCompleted();
 
     expect(await service.isPending()).toBe(false);
+    expect(await service.isPendingOnUnusedInstallation()).toBe(false);
     expect(dataSetupService.getFirstStartStatus).not.toHaveBeenCalled();
+  });
+
+  it('keeps the login page first on an installation in use while the setup page stays open', async () => {
+    dataSetupService.getFirstStartStatus.mockReturnValue(
+      of({ requiresOwnAdmin: true, passwordPolicy: null, requiresSetupCode: true, installationInUse: true })
+    );
+
+    expect(await service.isPendingOnUnusedInstallation()).toBe(false);
+    expect(await service.isPending()).toBe(true);
+    expect(dataSetupService.getFirstStartStatus).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens the setup page first on an installation nobody has worked with', async () => {
+    dataSetupService.getFirstStartStatus.mockReturnValue(
+      of({ requiresOwnAdmin: true, passwordPolicy: null, requiresSetupCode: true, installationInUse: false })
+    );
+
+    expect(await service.isPendingOnUnusedInstallation()).toBe(true);
+  });
+
+  it('opens the setup page first when the backend does not report the in-use flag', async () => {
+    dataSetupService.getFirstStartStatus.mockReturnValue(of({ requiresOwnAdmin: true, passwordPolicy: null }));
+
+    expect(await service.isPendingOnUnusedInstallation()).toBe(true);
+  });
+
+  it('never opens the setup page first once the installation was claimed, whatever the in-use flag says', async () => {
+    dataSetupService.getFirstStartStatus.mockReturnValue(
+      of({ requiresOwnAdmin: false, passwordPolicy: null, requiresSetupCode: false, installationInUse: false })
+    );
+
+    expect(await service.isPendingOnUnusedInstallation()).toBe(false);
+    expect(await service.isPendingOnUnusedInstallation()).toBe(false);
+    expect(dataSetupService.getFirstStartStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it('treats a failed probe as "no" for the login page as well', async () => {
+    dataSetupService.getFirstStartStatus.mockReturnValue(throwError(() => new Error('offline')));
+
+    expect(await service.isPendingOnUnusedInstallation()).toBe(false);
   });
 });

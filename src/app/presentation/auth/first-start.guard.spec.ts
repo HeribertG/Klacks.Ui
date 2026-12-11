@@ -21,7 +21,10 @@ describe('first-start guards', () => {
 
   beforeEach(() => {
     authService = { authenticated: vi.fn().mockReturnValue(false) };
-    firstStartStatus = { isPending: vi.fn().mockResolvedValue(false) };
+    firstStartStatus = {
+      isPending: vi.fn().mockResolvedValue(false),
+      isPendingOnUnusedInstallation: vi.fn().mockResolvedValue(false),
+    };
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -32,10 +35,18 @@ describe('first-start guards', () => {
   });
 
   describe('firstStartLoginGuard', () => {
-    it('sends a visitor without a session to the first-start page while the setup is pending', async () => {
+    it('sends a visitor without a session to the first-start page on an unused installation', async () => {
       firstStartStatus.isPending.mockResolvedValue(true);
+      firstStartStatus.isPendingOnUnusedInstallation.mockResolvedValue(true);
 
       expect(serialize(await run(firstStartLoginGuard))).toBe('/first-start');
+    });
+
+    it('shows the login page on an installation in use although the setup is still pending', async () => {
+      firstStartStatus.isPending.mockResolvedValue(true);
+
+      expect(await run(firstStartLoginGuard)).toBe(true);
+      expect(firstStartStatus.isPending).not.toHaveBeenCalled();
     });
 
     it('shows the login page when the installation was already claimed', async () => {
@@ -45,9 +56,11 @@ describe('first-start guards', () => {
     it('never asks the backend for a signed-in user', async () => {
       authService.authenticated.mockReturnValue(true);
       firstStartStatus.isPending.mockResolvedValue(true);
+      firstStartStatus.isPendingOnUnusedInstallation.mockResolvedValue(true);
 
       expect(await run(firstStartLoginGuard)).toBe(true);
       expect(firstStartStatus.isPending).not.toHaveBeenCalled();
+      expect(firstStartStatus.isPendingOnUnusedInstallation).not.toHaveBeenCalled();
     });
   });
 
@@ -56,6 +69,14 @@ describe('first-start guards', () => {
       firstStartStatus.isPending.mockResolvedValue(true);
 
       expect(await run(firstStartPageGuard)).toBe(true);
+    });
+
+    it('opens the page by its address on an installation in use', async () => {
+      firstStartStatus.isPending.mockResolvedValue(true);
+      firstStartStatus.isPendingOnUnusedInstallation.mockResolvedValue(false);
+
+      expect(await run(firstStartPageGuard)).toBe(true);
+      expect(firstStartStatus.isPendingOnUnusedInstallation).not.toHaveBeenCalled();
     });
 
     it('leads to the login page once the first start is no longer available', async () => {
