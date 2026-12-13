@@ -3,7 +3,9 @@
 /**
  * Top-level page for Periodenabschluss. Renders the three admin features
  * (Periods, Exports, Audit) as independent cards inside the workplace layout,
- * matching the settings-home / profile-home pattern.
+ * matching the settings-home / profile-home pattern. The KLARA connector card is shown only to users holding
+ * CanSendPayrollToKlara (administrators).
+ * @param canUseKlara - Whether the KLARA connector card is shown
  */
 
 import {
@@ -19,6 +21,9 @@ import { SavebarService } from 'src/app/presentation/services/savebar.service';
 import { PeriodsTabComponent } from '../periods-tab/periods-tab.component';
 import { ExportsTabComponent } from '../exports-tab/exports-tab.component';
 import { AuditTabComponent } from '../audit-tab/audit-tab.component';
+import { KlaraConnectorCardComponent } from '../klara-connector/klara-connector-card/klara-connector-card.component';
+import { AuthorizationService } from 'src/app/application/services/authorization.service';
+import { PERMISSIONS } from 'src/app/domain/constants/permissions.constants';
 
 @Component({
   selector: 'app-period-closing-home',
@@ -30,6 +35,7 @@ import { AuditTabComponent } from '../audit-tab/audit-tab.component';
     PeriodsTabComponent,
     ExportsTabComponent,
     AuditTabComponent,
+    KlaraConnectorCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -37,6 +43,9 @@ export class PeriodClosingHomeComponent implements OnInit {
   private layoutService = inject(LayoutService);
   private searchService = inject(SearchService);
   private savebarService = inject(SavebarService);
+  private authorization = inject(AuthorizationService);
+
+  public readonly canUseKlara = this.authorization.hasPermission(PERMISSIONS.CanSendPayrollToKlara);
 
   ngOnInit(): void {
     this.layoutService.setContainerToNormalSize();

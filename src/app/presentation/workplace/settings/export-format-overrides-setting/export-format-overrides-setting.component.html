@@ -31,7 +31,9 @@
         </select>
       </div>
 
-      @if (selectedFormat()) {
+      @if (selectedFormat(); as format) {
+        <app-export-not-verified-notice id="export-format-overrides-not-verified" [liveVerified]="format.liveVerified === true" />
+
         <div id="export-format-overrides-allowed-keys" class="info-text settings-hint">
           {{ "setting.export-format-overrides.allowed-keys" | translate }}
           <span class="allowed-keys">{{ allowedKeysText() }}</span>

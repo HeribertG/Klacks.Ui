@@ -3,7 +3,8 @@
 /**
  * Admin card for support-driven export format corrections: lets the admin pick an export format,
  * paste a JSON patch provided by support, preview the patched output as a downloadable test file,
- * and enable, update or remove the stored override without deploying an update.
+ * and enable, update or remove the stored override without deploying an update. A non-blocking notice warns when the
+ * selected format is not live verified.
  * @param data - Loaded override list including the current application version
  * @param selectedFormatKey - Format key chosen in the select box
  * @param patchJson - JSON patch text edited in the textarea
@@ -29,6 +30,7 @@ import { IExportFormatOverrideEntry } from 'src/app/domain/models/settings/expor
 import {
   IExportFormatOverridesResponse,
 } from 'src/app/domain/models/settings/export-format-overrides-response.interface';
+import { ExportNotVerifiedNoticeComponent } from 'src/app/presentation/shared/export-not-verified-notice/export-not-verified-notice.component';
 import { ExportFormatGroup } from './export-format-group.interface';
 import { VersionWarning } from './version-warning.interface';
 import {
@@ -63,7 +65,7 @@ const PREVIEW_FILE_FALLBACK_EXTENSION = '.txt';
   templateUrl: './export-format-overrides-setting.component.html',
   styleUrls: ['./export-format-overrides-setting.component.scss'],
   standalone: true,
-  imports: [FormsModule, TranslateModule],
+  imports: [FormsModule, TranslateModule, ExportNotVerifiedNoticeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExportFormatOverridesSettingComponent implements OnInit {

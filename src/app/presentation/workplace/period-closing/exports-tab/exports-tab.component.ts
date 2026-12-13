@@ -16,6 +16,7 @@
  * disabled; days only a global period close can lock offer an admin action for that close. Without blockers the
  * new or changed persons are listed with checkboxes; exporting a subset sends their ids (a supplementary export).
  * A 409 of the export itself (blocked, nothing new, concurrent) is told apart by its machine-readable code.
+ * Below each format select a non-blocking notice warns when the selected format is not live verified.
  * @param activeTab - Which of the three export tabs is currently visible
  */
 
@@ -57,7 +58,9 @@ import {
 } from 'src/app/domain/helpers/download-response-header.helper';
 import { triggerBlobDownload } from 'src/app/shared/helpers/file-download.helper';
 import { OrderRangeExportSectionComponent } from './order-range-export-section/order-range-export-section.component';
-import { DEFAULT_EXPORT_FORMAT } from './export-format-options.constants';
+import { DEFAULT_EXPORT_FORMAT, DEFAULT_EXPORT_FORMAT_OPTION } from './export-format-options.constants';
+import { isSelectedFormatLiveVerified } from 'src/app/domain/helpers/export-format-verification.helper';
+import { ExportNotVerifiedNoticeComponent } from 'src/app/presentation/shared/export-not-verified-notice/export-not-verified-notice.component';
 import { FORMAT_LABEL_PREFIX } from 'src/app/domain/constants/export-format-label.constants';
 import { ExportFormatOption } from 'src/app/domain/models/period-closing/export-format-option';
 import { ExportFormatCatalogService } from 'src/app/domain/services/period-closing/export-format-catalog.service';
@@ -87,6 +90,7 @@ const DEFAULT_EXPORTS_TAB: ExportsTabKey = 'single';
     DateInputComponent,
     SearchInputComponent,
     OrderRangeExportSectionComponent,
+    ExportNotVerifiedNoticeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -117,13 +121,15 @@ export class ExportsTabComponent implements OnInit {
   public clientExportBusy = signal<boolean>(false);
   public clientExportFormat = signal<ExportFormat>(DEFAULT_EXPORT_FORMAT);
 
-  public formats = signal<ExportFormatOption[]>([
-    { key: DEFAULT_EXPORT_FORMAT, labelKey: `${FORMAT_LABEL_PREFIX}${DEFAULT_EXPORT_FORMAT}` },
-  ]);
+  public formats = signal<ExportFormatOption[]>([DEFAULT_EXPORT_FORMAT_OPTION]);
 
-  public clientExportFormats = signal<ExportFormatOption[]>([
-    { key: DEFAULT_EXPORT_FORMAT, labelKey: `${FORMAT_LABEL_PREFIX}${DEFAULT_EXPORT_FORMAT}` },
-  ]);
+  public clientExportFormats = signal<ExportFormatOption[]>([DEFAULT_EXPORT_FORMAT_OPTION]);
+
+  public formatLiveVerified = computed<boolean>(() => isSelectedFormatLiveVerified(this.formats(), this.format()));
+
+  public clientExportFormatLiveVerified = computed<boolean>(() =>
+    isSelectedFormatLiveVerified(this.clientExportFormats(), this.clientExportFormat()),
+  );
 
   private payrollFormatKeys = signal<Set<string>>(new Set());
 

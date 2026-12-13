@@ -178,6 +178,23 @@ describe('OrderRangeExportSectionComponent', () => {
     });
   });
 
+  describe('not live verified warning', () => {
+    const NOTICE = '#range-export-not-verified .export-not-verified-notice';
+
+    it('warns below the format select while the selected format is not live verified', () => {
+      expect(component.formatLiveVerified()).toBe(false);
+      expect(fixture.nativeElement.querySelector(NOTICE)).not.toBeNull();
+    });
+
+    it('hides the warning for a live-verified format', () => {
+      component.formats.set([{ key: 'xml', labelKey: 'periodClosing.format.xml', liveVerified: true }]);
+      component.format.set('xml');
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector(NOTICE)).toBeNull();
+    });
+  });
+
   describe('ZIP export', () => {
     it('downloads the range export with format, language and currency', () => {
       component.rangeFrom.set({ year: 2026, month: 6, day: 1 });

@@ -54,6 +54,7 @@
       </button>
     </div>
   </section>
+  <app-export-not-verified-notice id="range-export-not-verified" [liveVerified]="formatLiveVerified()" />
 
   @if (hasLoaded() && !loadingOrders() && orders().length === 0) {
     <p class="range-export-empty">{{ 'periodClosing.rangeExport.empty' | translate }}</p>

@@ -13,6 +13,7 @@ const format = (key: string, fixed: boolean, enabled: boolean): ExportFormatReso
   enabled,
   family: 'order',
   brand: key,
+  liveVerified: false,
 });
 
 describe('ExportFormatSettingsService', () => {

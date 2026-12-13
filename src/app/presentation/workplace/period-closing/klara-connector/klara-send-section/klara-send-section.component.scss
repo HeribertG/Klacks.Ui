@@ -1,0 +1,13 @@
+// Copyright (c) Heribert Gasparoli. SPDX-License-Identifier: AGPL-3.0-only
+
+@use '../klara-connector';
+
+.klara-line-blocked {
+  opacity: 0.75;
+}
+
+.klara-line-warning {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+}

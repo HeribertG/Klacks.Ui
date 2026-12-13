@@ -18,12 +18,19 @@ import { ExportFormatsSettingComponent } from './export-formats-setting.componen
 const INPUT_ID_PREFIX = '#export-formats-setting-datev-';
 const HINT_ID = 'export-formats-setting-datev-hint';
 
-const format = (key: string, enabled: boolean, family = 'order', fixed = false): ExportFormatResource => ({
+const format = (
+  key: string,
+  enabled: boolean,
+  family = 'order',
+  fixed = false,
+  liveVerified = false,
+): ExportFormatResource => ({
   key,
   fixed,
   enabled,
   family,
   brand: key,
+  liveVerified,
 });
 
 describe('ExportFormatsSettingComponent', () => {
@@ -88,6 +95,32 @@ describe('ExportFormatsSettingComponent', () => {
         { provide: ToastShowService, useValue: toast },
       ],
     }).compileComponents();
+  });
+
+  describe('not live verified warning', () => {
+    const NOTICE = '#export-formats-setting-not-verified .export-not-verified-notice';
+    const BADGE = '.export-format-not-verified-badge';
+
+    it('warns and marks each format while an enabled format is not live verified', async () => {
+      await createComponent([format('csv', true, 'order', true), format('banana-ch', true, 'payroll')]);
+
+      expect(fixture.nativeElement.querySelector(NOTICE)).not.toBeNull();
+      expect(fixture.nativeElement.querySelectorAll(BADGE).length).toBe(2);
+    });
+
+    it('shows neither warning nor marker when every format is live verified', async () => {
+      await createComponent([format('csv', true, 'order', true, true), format('bmd', false, 'order', false, true)]);
+
+      expect(fixture.nativeElement.querySelector(NOTICE)).toBeNull();
+      expect(fixture.nativeElement.querySelectorAll(BADGE).length).toBe(0);
+    });
+
+    it('ignores a disabled unverified format for the warning but still marks it', async () => {
+      await createComponent([format('csv', true, 'order', true, true), format('bmd', false)]);
+
+      expect(fixture.nativeElement.querySelector(NOTICE)).toBeNull();
+      expect(fixture.nativeElement.querySelectorAll(BADGE).length).toBe(1);
+    });
   });
 
   describe('visibility of the DATEV number inputs', () => {

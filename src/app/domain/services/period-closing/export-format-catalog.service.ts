@@ -3,7 +3,8 @@
 /**
  * Reads the export format list and sorts it into the choices the export screens offer, each with its translation key.
  * Order formats are the enabled formats of the order family; employee formats are the fixed formats followed by the
- * enabled payroll formats; payrollFormatKeys tells which employee formats are payroll formats.
+ * enabled payroll formats; payrollFormatKeys tells which employee formats are payroll formats. Each choice carries
+ * liveVerified; only an explicit true from the backend counts as verified.
  * Errors of the read propagate to the caller.
  */
 
@@ -41,6 +42,7 @@ export class ExportFormatCatalogService {
     return {
       key: format.key as ExportFormat,
       labelKey: `${FORMAT_LABEL_PREFIX}${format.key}`,
+      liveVerified: format.liveVerified === true,
     };
   }
 }

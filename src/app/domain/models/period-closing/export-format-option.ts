@@ -5,4 +5,5 @@ import { ExportFormat } from './export-format';
 export interface ExportFormatOption {
   key: ExportFormat;
   labelKey: string;
+  liveVerified: boolean;
 }

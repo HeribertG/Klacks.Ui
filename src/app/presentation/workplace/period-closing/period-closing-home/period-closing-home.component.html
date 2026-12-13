@@ -24,6 +24,15 @@
     ></app-exports-tab>
   </div>
 
+  @if (canUseKlara) {
+    <div id="period-closing-klara-row" class="container-profilline">
+      <app-klara-connector-card
+        id="period-closing-klara"
+        class="container-profile first border-right-card border-bottom-card"
+      ></app-klara-connector-card>
+    </div>
+  }
+
   <div id="period-closing-audit-row" class="container-profilline" data-klacksy-target="period-closing-audit" data-klacksy-label-key="periodClosing.tabs.audit" data-klacksy-category="period-closing">
     <app-audit-tab
       id="period-closing-audit"

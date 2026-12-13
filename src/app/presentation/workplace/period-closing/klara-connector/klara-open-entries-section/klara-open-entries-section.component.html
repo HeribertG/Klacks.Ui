@@ -1,0 +1,79 @@
+<div id="klara-open" class="klara-body">
+  <p class="klara-note" role="note"><strong>{{ 'klara.open.description' | translate }}</strong></p>
+
+  <div class="klara-actions">
+    <button id="klara-open-reload" type="button" class="btn btn-outline-secondary btn-sm" [disabled]="busy()" (click)="reload()">
+      {{ 'klara.action.reload' | translate }}
+    </button>
+  </div>
+
+  @if (loaded() && entries().length === 0) {
+    <p id="klara-open-empty" class="klara-note" role="status">{{ 'klara.open.empty' | translate }}</p>
+  } @else if (entries().length > 0) {
+    <div class="klara-table-scroll">
+      <table id="klara-open-table" class="table table-sm klara-table">
+        <thead>
+          <tr>
+            <th>{{ 'klara.column.person' | translate }}</th>
+            <th>{{ 'klara.column.month' | translate }}</th>
+            <th>{{ 'klara.column.code' | translate }}</th>
+            <th>{{ 'klara.column.quantity' | translate }}</th>
+            <th>{{ 'klara.column.status' | translate }}</th>
+            <th>{{ 'klara.column.remark' | translate }}</th>
+            <th>{{ 'klara.open.check' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of entries(); track entry.id; let i = $index) {
+            <tr [id]="'klara-open-row-' + i">
+              <td>{{ entry.clientName }}</td>
+              <td>{{ formatDate(entry.month) }}</td>
+              <td>{{ entry.klaraCode }}</td>
+              <td>{{ entry.quantity }} {{ unitKey(entry) | translate }}</td>
+              <td>
+                {{ stateKey(entry) | translate }}
+                @if (entry.klaraErrorMessage) {
+                  <span class="klara-hint">{{ entry.klaraErrorMessage }}</span>
+                }
+              </td>
+              <td>{{ entry.remark }}</td>
+              <td>
+                @if (entry.isResolvable) {
+                  <input
+                    [id]="'klara-open-note-' + i"
+                    type="text"
+                    class="form-control form-control-sm klara-note-input"
+                    [maxlength]="noteMaxLength"
+                    [placeholder]="'klara.open.notePlaceholder' | translate"
+                    [attr.aria-label]="'klara.open.notePlaceholder' | translate"
+                    [ngModel]="noteOf(entry)"
+                    (ngModelChange)="setNote(entry, $event)" />
+                  <div class="klara-actions mt-1">
+                    <button
+                      [id]="'klara-open-found-' + i"
+                      type="button"
+                      class="btn btn-outline-primary btn-sm"
+                      [disabled]="!canResolve(entry)"
+                      (click)="markFound(entry)">
+                      {{ 'klara.open.found' | translate }}
+                    </button>
+                    <button
+                      [id]="'klara-open-not-found-' + i"
+                      type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      [disabled]="!canResolve(entry)"
+                      (click)="requestNotFound(entry)">
+                      {{ 'klara.open.notFound' | translate }}
+                    </button>
+                  </div>
+                } @else {
+                  <span class="klara-hint">{{ 'klara.open.pendingNotYet' | translate }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

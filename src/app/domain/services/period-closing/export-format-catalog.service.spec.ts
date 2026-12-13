@@ -6,12 +6,19 @@ import { ExportFormatResource } from 'src/app/domain/models/settings/export-form
 import { DataExportFormatsService } from 'src/app/infrastructure/api/period-closing/data-export-formats.service';
 import { ExportFormatCatalogService } from './export-format-catalog.service';
 
-const format = (key: string, family: string, enabled: boolean, fixed = false): ExportFormatResource => ({
+const format = (
+  key: string,
+  family: string,
+  enabled: boolean,
+  fixed = false,
+  liveVerified = false,
+): ExportFormatResource => ({
   key,
   family,
   enabled,
   fixed,
   brand: '',
+  liveVerified,
 });
 
 describe('ExportFormatCatalogService', () => {
@@ -33,7 +40,7 @@ describe('ExportFormatCatalogService', () => {
 
     const catalog = await firstValueFrom(service.loadCatalog());
 
-    expect(catalog.orderFormats).toEqual([{ key: 'xml', labelKey: 'periodClosing.format.xml' }]);
+    expect(catalog.orderFormats).toEqual([{ key: 'xml', labelKey: 'periodClosing.format.xml', liveVerified: false }]);
   });
 
   it('lists fixed formats first, then enabled payroll formats, and marks only the payroll keys', async () => {
@@ -50,6 +57,17 @@ describe('ExportFormatCatalogService', () => {
 
     expect(catalog.employeeFormats.map((f) => f.key)).toEqual(['json', 'xml', 'datev']);
     expect([...catalog.payrollFormatKeys]).toEqual(['datev']);
+  });
+
+  it('carries the live-verified flag of each format into its choice', async () => {
+    getFormats.mockReturnValue(of([format('datev', 'order', true, false, true), format('bmd', 'order', true)]));
+
+    const catalog = await firstValueFrom(service.loadCatalog());
+
+    expect(catalog.orderFormats.map((f) => [f.key, f.liveVerified])).toEqual([
+      ['datev', true],
+      ['bmd', false],
+    ]);
   });
 
   it('propagates a failed read', async () => {

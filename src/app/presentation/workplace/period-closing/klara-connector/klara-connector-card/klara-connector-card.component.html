@@ -1,0 +1,55 @@
+<div id="klara-connector-container" class="container-dashboard">
+  <div id="klara-connector-header" class="container-header">
+    {{ 'klara.title' | translate }}
+  </div>
+
+  <div id="klara-connector-line" class="container-line"></div>
+
+  <app-klara-not-verified-banner />
+
+  @if (loadErrorKey(); as errorKey) {
+    <p id="klara-connector-load-error" class="klara-card-message" role="alert">{{ errorKey | translate }}</p>
+    @if (!playgroundBlocked()) {
+      <button id="klara-connector-reload" type="button" class="btn btn-outline-secondary btn-sm" (click)="loadSettings()">
+        {{ 'klara.action.reload' | translate }}
+      </button>
+    }
+  } @else if (settings(); as loaded) {
+    <div class="standard-tabs-header">
+      <ul class="nav nav-tabs" role="tablist">
+        @for (tab of tabs; track tab) {
+          <li class="nav-item">
+            <a
+              [id]="'klara-connector-tab-' + tab"
+              class="nav-link"
+              [class.active]="activeTab() === tab"
+              role="tab"
+              [attr.aria-selected]="activeTab() === tab"
+              tabindex="0"
+              (click)="setTab(tab)"
+              (keydown.enter)="setTab(tab)"
+            >
+              {{ 'klara.tabs.' + tab | translate }}
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="standard-tab-body">
+      @switch (activeTab()) {
+        @case ('send') {
+          <app-klara-send-section [configured]="isConfigured()" />
+        }
+        @case ('open') {
+          <app-klara-open-entries-section />
+        }
+        @case ('settings') {
+          <app-klara-settings-section [settings]="loaded" (settingsChanged)="onSettingsChanged($event)" />
+        }
+      }
+    </div>
+  } @else {
+    <p id="klara-connector-loading" class="klara-card-message" role="status">{{ 'klara.loading' | translate }}</p>
+  }
+</div>

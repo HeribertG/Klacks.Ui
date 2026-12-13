@@ -40,6 +40,7 @@ export const PERMISSIONS = {
 
   CanManageAutomation: 'CanManageAutomation',
   CanManageAccessTokens: 'CanManageAccessTokens',
+  CanSendPayrollToKlara: 'CanSendPayrollToKlara',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

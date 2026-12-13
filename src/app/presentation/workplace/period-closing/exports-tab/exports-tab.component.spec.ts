@@ -505,6 +505,27 @@ describe('ExportsTabComponent payroll export', () => {
     });
   });
 
+  describe('not live verified warning', () => {
+    it('flags the selected employee format as not live verified when the backend sends no flag', () => {
+      expect(component.clientExportFormatLiveVerified()).toBe(false);
+    });
+
+    it('follows the live-verified flag of the selected format in both selects', () => {
+      const verified = { key: 'xml' as const, labelKey: 'periodClosing.format.xml', liveVerified: true };
+      component.formats.set([verified]);
+      component.format.set('xml');
+      component.clientExportFormats.set([verified]);
+      component.setClientExportFormat('xml');
+
+      expect(component.formatLiveVerified()).toBe(true);
+      expect(component.clientExportFormatLiveVerified()).toBe(true);
+
+      component.clientExportFormats.set([{ ...verified, liveVerified: false }]);
+
+      expect(component.clientExportFormatLiveVerified()).toBe(false);
+    });
+  });
+
   describe('generic formats', () => {
     it('keeps the direct download for a non-payroll format', () => {
       component.setClientExportFormat('xml');

@@ -6,4 +6,5 @@ export interface ExportFormatResource {
   enabled: boolean;
   family: string;
   brand: string;
+  liveVerified: boolean;
 }

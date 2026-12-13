@@ -29,6 +29,7 @@ describe('ExportFormatOverridesSettingComponent', () => {
         family: ExportFormatFamilies.Payroll,
         allowedKeys: ['delimiter', 'encoding'],
         override: null,
+        liveVerified: false,
       },
       {
         formatKey: 'abacus',
@@ -42,6 +43,7 @@ describe('ExportFormatOverridesSettingComponent', () => {
           createdUnderVersion: '1.0.18',
           updateTime: null,
         },
+        liveVerified: true,
       },
     ],
   };
@@ -99,6 +101,20 @@ describe('ExportFormatOverridesSettingComponent', () => {
       ExportFormatFamilies.Payroll,
     ]);
     expect(groups[0].options[0].label).toContain('abacus');
+  });
+
+  it('warns that the selected format is not live verified', async () => {
+    await initComponent();
+
+    expect(fixture.nativeElement.querySelector('#export-format-overrides-not-verified .export-not-verified-notice')).not.toBeNull();
+  });
+
+  it('shows no warning for a live-verified format', async () => {
+    await initComponent();
+    component.onFormatSelected('abacus');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#export-format-overrides-not-verified .export-not-verified-notice')).toBeNull();
   });
 
   it('marks formats with an active override in the option label', async () => {

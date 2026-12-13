@@ -1,0 +1,187 @@
+<div id="klara-send" class="klara-body">
+  <p class="klara-note">{{ 'klara.send.description' | translate: { format: csvFormat } }}</p>
+
+  @if (!configured()) {
+    <p id="klara-send-not-configured" class="klara-note" role="alert">{{ 'klara.send.notConfigured' | translate }}</p>
+  }
+
+  <section id="klara-send-month" class="klara-row">
+    <div class="klara-field">
+      <label class="form-label" for="klaraSendMonth">{{ 'klara.send.month' | translate }}</label>
+      <input
+        id="klaraSendMonth"
+        type="month"
+        class="form-control form-control-sm"
+        [ngModel]="month()"
+        (ngModelChange)="setMonth($event)" />
+    </div>
+    <button
+      id="klara-send-preview"
+      type="button"
+      class="btn btn-primary btn-sm"
+      [disabled]="busy() || !configured() || !month()"
+      (click)="runPreview()">
+      @if (busy()) {
+        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+      }
+      {{ 'klara.send.previewAction' | translate }}
+    </button>
+  </section>
+  <span class="klara-hint">{{ 'klara.send.dryRunNote' | translate }}</span>
+
+  @if (preview(); as current) {
+    <section id="klara-send-preview-result" aria-live="polite">
+      @if (!current.isComplete) {
+        <p id="klara-send-incomplete" class="klara-note" role="alert">
+          {{ 'klara.send.incomplete' | translate: { count: current.blockerTotal } }}
+        </p>
+        <div class="klara-table-scroll">
+          <table id="klara-send-blockers" class="table table-sm klara-table">
+            <thead>
+              <tr>
+                <th>{{ 'klara.column.person' | translate }}</th>
+                <th>{{ 'klara.column.idNumber' | translate }}</th>
+                <th>{{ 'klara.column.date' | translate }}</th>
+                <th>{{ 'klara.column.reason' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (blocker of current.blockers; track $index) {
+                <tr>
+                  <td>{{ blocker.clientName }}</td>
+                  <td>{{ blocker.idNumber }}</td>
+                  <td>{{ blocker.date ? formatDate(blocker.date) : '' }}</td>
+                  <td>{{ blockerReasonKey(blocker) | translate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (current.lines.length === 0) {
+        <p id="klara-send-no-lines" class="klara-note">{{ 'klara.send.noLines' | translate }}</p>
+      } @else {
+        <p id="klara-send-summary" class="klara-note">
+          <strong>{{ 'klara.send.summary' | translate: { persons: current.personCount, sendable: current.sendableLineCount, blocked: current.blockedLineCount } }}</strong>
+        </p>
+        @if (csvExportedCount() > 0) {
+          <p id="klara-send-csv-warning" class="klara-note" role="alert">
+            {{ 'klara.send.csvWarning' | translate: { count: csvExportedCount(), format: csvFormat } }}
+          </p>
+        }
+        <div class="klara-table-scroll">
+          <table id="klara-send-lines" class="table table-sm klara-table">
+            <thead>
+              <tr>
+                <th>{{ 'klara.column.person' | translate }}</th>
+                <th>{{ 'klara.column.idNumber' | translate }}</th>
+                <th>{{ 'klara.column.klaraEmployee' | translate }}</th>
+                <th>{{ 'klara.column.month' | translate }}</th>
+                <th>{{ 'klara.column.code' | translate }}</th>
+                <th>{{ 'klara.column.quantity' | translate }}</th>
+                <th>{{ 'klara.column.status' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of current.lines; track $index; let i = $index) {
+                <tr [id]="'klara-send-line-' + i" [class.klara-line-blocked]="!isSendable(line)">
+                  <td>{{ line.clientName }}</td>
+                  <td>{{ line.idNumber }}</td>
+                  <td>{{ line.klaraEmployeeName ?? '' }}</td>
+                  <td>{{ formatDate(line.month) }}</td>
+                  <td>{{ line.klaraCode }}</td>
+                  <td>{{ line.quantity }} {{ unitKey(line) | translate }}</td>
+                  <td>
+                    @if (isSendable(line)) {
+                      {{ 'klara.send.lineSendable' | translate }}
+                    } @else {
+                      {{ blockReasonKey(line) | translate }}
+                      @if (line.blockDetail) {
+                        <span class="klara-hint">{{ line.blockDetail }}</span>
+                      }
+                    }
+                    @if (line.csvListAlreadyExported) {
+                      <span class="klara-line-warning">{{ 'klara.send.lineCsvExported' | translate }}</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="klara-note">{{ 'klara.send.supplementHint' | translate: { format: current.supplementCsvFormat || csvFormat } }}</p>
+        <div class="klara-actions">
+          <button
+            id="klara-send-confirm"
+            type="button"
+            class="btn btn-danger btn-sm"
+            [disabled]="!canSend()"
+            (click)="requestSend()">
+            {{ 'klara.send.sendAction' | translate: { count: sendableLines().length } }}
+          </button>
+        </div>
+        <span class="klara-hint">{{ 'klara.send.expiryHint' | translate }}</span>
+      }
+    </section>
+  }
+
+  @if (outcome(); as done) {
+    <section id="klara-send-result" aria-live="polite">
+      @if (done.failureKey) {
+        <p id="klara-send-read-back" class="klara-note" role="alert">
+          {{ done.failureKey | translate }} {{ 'klara.send.result.readBack' | translate }}
+        </p>
+      }
+      <p id="klara-send-result-summary" class="klara-note">
+        <strong>{{ 'klara.send.result.summary' | translate: { period: formatPeriod(done.result.fromDate, done.result.untilDate), sent: done.result.sentCount, rejected: done.result.rejectedCount, uncertain: done.result.uncertainCount, notAttempted: done.result.notAttemptedCount } }}</strong>
+      </p>
+      @if (done.result.abortReason) {
+        <p id="klara-send-abort" class="klara-note">
+          {{ 'klara.send.result.stopped' | translate }}
+          <span class="klara-hint">{{ done.result.abortReason }}</span>
+        </p>
+      }
+      @if (uncertainCount() > 0) {
+        <p id="klara-send-uncertain" class="klara-note" role="alert">{{ 'klara.send.result.uncertainHint' | translate }}</p>
+      }
+      <div class="klara-table-scroll">
+        <table id="klara-send-result-lines" class="table table-sm klara-table">
+          <thead>
+            <tr>
+              <th>{{ 'klara.column.person' | translate }}</th>
+              <th>{{ 'klara.column.month' | translate }}</th>
+              <th>{{ 'klara.column.code' | translate }}</th>
+              <th>{{ 'klara.column.quantity' | translate }}</th>
+              <th>{{ 'klara.column.result' | translate }}</th>
+              <th>{{ 'klara.column.remark' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of done.result.lines; track $index; let i = $index) {
+              <tr [id]="'klara-send-result-line-' + i">
+                <td>{{ line.clientName }}</td>
+                <td>{{ formatDate(line.month) }}</td>
+                <td>{{ line.klaraCode }}</td>
+                <td>{{ line.quantity }} {{ unitKey(line) | translate }}</td>
+                <td>
+                  {{ outcomeKey(line) | translate }}
+                  @if (ledgerStateKey(line); as stateKey) {
+                    <span class="klara-hint">{{ stateKey | translate }}</span>
+                  }
+                  @if (line.message) {
+                    <span class="klara-hint">{{ line.message }}</span>
+                  }
+                </td>
+                <td>{{ line.remark ?? '' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="klara-actions">
+        <button id="klara-send-new-preview" type="button" class="btn btn-outline-secondary btn-sm" (click)="reset()">
+          {{ 'klara.send.result.newPreview' | translate }}
+        </button>
+      </div>
+    </section>
+  }
+</div>

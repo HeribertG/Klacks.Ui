@@ -147,6 +147,7 @@
         </button>
       </div>
     </section>
+    <app-export-not-verified-notice id="exports-tab-single-not-verified" [liveVerified]="formatLiveVerified()" />
   </div>
   }
 
@@ -200,6 +201,7 @@
         </button>
       </div>
     </section>
+    <app-export-not-verified-notice id="exports-tab-employee-not-verified" [liveVerified]="clientExportFormatLiveVerified()" />
 
     @if (isPayrollFormat()) {
     <section id="payroll-export-panel" class="payroll-panel">

@@ -8,6 +8,9 @@
   <div header id="export-formats-setting-info" class="info-text settings-hint">
     {{ 'settings.exportFormats.description' | translate }}
   </div>
+  <div header>
+    <app-export-not-verified-notice id="export-formats-setting-not-verified" [liveVerified]="enabledFormatsLiveVerified()" />
+  </div>
   <div rows>
     @for (family of families(); track family.brand) {
     @if (family.isGroup) {
@@ -35,6 +38,9 @@
             [attr.aria-label]="'settings.exportFormats.slotOrders' | translate"
           />
           {{ 'settings.exportFormats.slotOrders' | translate }}
+          @if (!orders.liveVerified) {
+          <span class="text-muted export-format-not-verified-badge">{{ notVerifiedBadgeKey | translate }}</span>
+          }
         </label>
       </div>
     </div>
@@ -50,6 +56,9 @@
             [attr.aria-label]="'settings.exportFormats.slotPayroll' | translate"
           />
           {{ 'settings.exportFormats.slotPayroll' | translate }}
+          @if (!payroll.liveVerified) {
+          <span class="text-muted export-format-not-verified-badge">{{ notVerifiedBadgeKey | translate }}</span>
+          }
         </label>
       </div>
     </div>
@@ -68,6 +77,9 @@
           {{ labelKey(format.key) | translate }}
           @if (format.fixed) {
           <span class="text-muted">{{ 'settings.exportFormats.fixed' | translate }}</span>
+          }
+          @if (!format.liveVerified) {
+          <span class="text-muted export-format-not-verified-badge">{{ notVerifiedBadgeKey | translate }}</span>
           }
         </label>
       </div>

@@ -8,4 +8,5 @@ export interface IExportFormatOverrideEntry {
   family: ExportFormatFamily;
   allowedKeys: string[];
   override: IExportFormatOverride | null;
+  liveVerified: boolean;
 }

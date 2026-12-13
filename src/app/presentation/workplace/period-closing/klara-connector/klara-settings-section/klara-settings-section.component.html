@@ -1,0 +1,134 @@
+<div id="klara-settings" class="klara-body">
+  <p class="klara-note">{{ 'klara.settings.description' | translate }}</p>
+
+  <section id="klara-settings-api-key" class="klara-row">
+    <div class="klara-field">
+      <label class="form-label" for="klaraApiKey">{{ 'klara.settings.apiKey.label' | translate }}</label>
+      <input
+        id="klaraApiKey"
+        type="password"
+        class="form-control form-control-sm"
+        autocomplete="new-password"
+        [placeholder]="(settings().apiKeySet ? 'klara.settings.apiKey.placeholderKeep' : 'klara.settings.apiKey.placeholderNew') | translate"
+        [ngModel]="apiKeyInput()"
+        (ngModelChange)="apiKeyInput.set($event)" />
+      <span id="klara-settings-api-key-state" class="klara-hint">
+        {{ (settings().apiKeySet ? 'klara.settings.apiKey.set' : 'klara.settings.apiKey.notSet') | translate }}
+      </span>
+    </div>
+    @if (settings().apiKeySet) {
+      <button
+        id="klara-settings-remove-key"
+        type="button"
+        class="btn btn-outline-danger btn-sm"
+        [disabled]="busy()"
+        (click)="requestKeyRemoval()">
+        {{ 'klara.settings.apiKey.remove' | translate }}
+      </button>
+    }
+  </section>
+  <span class="klara-hint">{{ 'klara.settings.apiKey.hint' | translate: { url: settings().baseUrl } }}</span>
+
+  <section id="klara-settings-number-field" class="klara-field">
+    <label class="form-label" for="klaraNumberField">{{ 'klara.settings.numberField.label' | translate }}</label>
+    <select
+      id="klaraNumberField"
+      class="form-select form-select-sm"
+      [ngModel]="numberField() === null ? '' : '' + numberField()"
+      (ngModelChange)="setNumberField($event)">
+      <option value="" disabled>{{ 'klara.settings.numberField.choose' | translate }}</option>
+      @for (field of numberFields; track field) {
+        <option [value]="'' + field">{{ numberFieldKey(field) | translate }}</option>
+      }
+    </select>
+    <span class="klara-hint">{{ 'klara.settings.numberField.hint' | translate }}</span>
+  </section>
+
+  <section id="klara-settings-mapping">
+    <p class="klara-note"><strong>{{ 'klara.settings.mapping.title' | translate }}</strong></p>
+    <p class="klara-note">{{ 'klara.settings.mapping.hint' | translate }}</p>
+    @if (absencesFailed()) {
+      <p id="klara-settings-absences-failed" class="klara-note" role="alert">{{ 'klara.settings.mapping.absencesFailed' | translate }}</p>
+    }
+    <div class="klara-table-scroll">
+      <table id="klara-settings-mapping-table" class="table table-sm klara-table">
+        <thead>
+          <tr>
+            <th>{{ 'klara.settings.mapping.source' | translate }}</th>
+            <th>{{ 'klara.settings.mapping.code' | translate }}</th>
+            <th>{{ 'klara.settings.mapping.unit' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.key; let i = $index) {
+            <tr [id]="'klara-mapping-row-' + i">
+              <td>{{ row.labelKey ? (row.labelKey | translate) : row.label }}</td>
+              <td>
+                <input
+                  [id]="'klara-mapping-code-' + i"
+                  type="text"
+                  class="form-control form-control-sm klara-code-input"
+                  [maxlength]="codeMaxLength"
+                  [attr.aria-label]="'klara.settings.mapping.code' | translate"
+                  [ngModel]="row.code"
+                  (ngModelChange)="setRowCode(row.key, $event)" />
+              </td>
+              <td>
+                <select
+                  [id]="'klara-mapping-unit-' + i"
+                  class="form-select form-select-sm"
+                  [attr.aria-label]="'klara.settings.mapping.unit' | translate"
+                  [ngModel]="'' + row.unit"
+                  (ngModelChange)="setRowUnit(row.key, $event)">
+                  @for (unit of units; track unit) {
+                    <option [value]="'' + unit">{{ unitKey(unit) | translate }}</option>
+                  }
+                </select>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="klara-actions">
+    <button
+      id="klara-settings-save"
+      type="button"
+      class="btn btn-primary btn-sm"
+      [disabled]="busy() || !absencesAnswered()"
+      (click)="save()">
+      {{ 'klara.settings.save' | translate }}
+    </button>
+    <button
+      id="klara-settings-test"
+      type="button"
+      class="btn btn-outline-secondary btn-sm"
+      [disabled]="busy() || !settings().apiKeySet"
+      (click)="testConnection()">
+      @if (busy()) {
+        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+      }
+      {{ 'klara.settings.test.action' | translate }}
+    </button>
+  </div>
+  <span class="klara-hint">{{ 'klara.settings.test.hint' | translate }}</span>
+
+  @if (testResult(); as result) {
+    <p id="klara-settings-test-result" class="klara-note" role="status" aria-live="polite">
+      @if (result.succeeded) {
+        {{ 'klara.settings.test.succeeded' | translate: { count: result.employeeCount } }}
+      } @else {
+        @if (result.httpStatus !== null) {
+          {{ 'klara.settings.test.failed' | translate: { status: result.httpStatus } }}
+        } @else {
+          {{ 'klara.settings.test.noAnswer' | translate }}
+        }
+        @if (result.message) {
+          <span class="klara-hint">{{ result.message }}</span>
+        }
+      }
+    </p>
+  }
+</div>

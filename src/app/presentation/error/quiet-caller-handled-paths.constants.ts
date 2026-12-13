@@ -17,6 +17,7 @@ import { DIRECTORY_ACCOUNTS_API_SEGMENT } from 'src/app/domain/constants/identit
 import { ENGINE_UPGRADE_API_PATH } from 'src/app/domain/constants/engine-upgrade.constants';
 import { MCP_ENDPOINT_PATH } from 'src/app/domain/constants/mcp-endpoint.constants';
 import { SETUP_FIRST_START_STATUS_API_SEGMENT } from 'src/app/domain/constants/setup.constants';
+import { KLARA_CONNECTOR_API_PATH } from 'src/app/domain/constants/klara-connector.constants';
 
 const KNOWLEDGE_INDEX_SYNC_STATUS_PATH = 'knowledge-index/sync-status';
 
@@ -33,4 +34,5 @@ export const QUIET_CALLER_HANDLED_PATHS: readonly string[] = [
   DIRECTORY_ACCOUNTS_API_SEGMENT,
   ENGINE_UPGRADE_API_PATH,
   MCP_ENDPOINT_PATH,
+  KLARA_CONNECTOR_API_PATH,
 ];

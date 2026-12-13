@@ -6,7 +6,8 @@
  * downloads a ZIP containing one export file per order plus a client period XML.
  * @param rangeFrom - Start of the export date range (defaults to first day of previous month)
  * @param rangeUntil - End of the export date range (defaults to last day of current month)
- * @param format - Selected export format for the files inside the ZIP (defaults to xml)
+ * @param format - Selected export format for the files inside the ZIP (defaults to xml); a non-blocking notice
+ *   warns when it is not live verified
  */
 
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -34,8 +35,9 @@ import {
   extractFileNameFromContentDisposition,
 } from 'src/app/domain/helpers/download-response-header.helper';
 import { triggerBlobDownload } from 'src/app/shared/helpers/file-download.helper';
-import { DEFAULT_EXPORT_FORMAT } from '../export-format-options.constants';
-import { FORMAT_LABEL_PREFIX } from 'src/app/domain/constants/export-format-label.constants';
+import { DEFAULT_EXPORT_FORMAT, DEFAULT_EXPORT_FORMAT_OPTION } from '../export-format-options.constants';
+import { isSelectedFormatLiveVerified } from 'src/app/domain/helpers/export-format-verification.helper';
+import { ExportNotVerifiedNoticeComponent } from 'src/app/presentation/shared/export-not-verified-notice/export-not-verified-notice.component';
 import { ExportFormatOption } from 'src/app/domain/models/period-closing/export-format-option';
 import { ExportFormatCatalogService } from 'src/app/domain/services/period-closing/export-format-catalog.service';
 
@@ -62,6 +64,7 @@ const FIRST_PAGE = 1;
     RefreshButtonComponent,
     DateInputComponent,
     SimplePaginationComponent,
+    ExportNotVerifiedNoticeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -93,9 +96,9 @@ export class OrderRangeExportSectionComponent implements OnInit {
 
   public readonly emptyPlaceholder = EMPTY_VALUE_PLACEHOLDER;
 
-  public formats = signal<ExportFormatOption[]>([
-    { key: DEFAULT_EXPORT_FORMAT, labelKey: `${FORMAT_LABEL_PREFIX}${DEFAULT_EXPORT_FORMAT}` },
-  ]);
+  public formats = signal<ExportFormatOption[]>([DEFAULT_EXPORT_FORMAT_OPTION]);
+
+  public formatLiveVerified = computed<boolean>(() => isSelectedFormatLiveVerified(this.formats(), this.format()));
 
   public readonly statusMeta: Record<WorkEntryStatus, { cssClass: string; labelKey: string }> = {
     exportable: { cssClass: 'status-exportable',  labelKey: 'periodClosing.rangeExport.status.exportable' },

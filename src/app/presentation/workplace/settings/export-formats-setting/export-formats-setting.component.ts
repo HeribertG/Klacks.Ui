@@ -8,7 +8,8 @@
  * enabled; every other format is toggled here and persisted as the comma-separated
  * ENABLED_EXPORT_FORMATS setting. While a DATEV format is enabled, the DATEV consultant and client number
  * inputs are shown; they are validated against their allowed range and stored as number settings (an empty
- * entry clears the value). Changes are saved immediately.
+ * entry clears the value). Changes are saved immediately. Every format that is not live verified carries a short
+ * marker, and a non-blocking warning shows while any enabled format is not live verified.
  */
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -28,6 +29,8 @@ import { ExportFormatResource } from 'src/app/domain/models/settings/export-form
 import { ExportFormatSettingsService } from 'src/app/domain/services/settings/export-format-settings.service';
 import { ToastShowService } from 'src/app/presentation/toast/toast-show.service';
 import { SettingsListCardComponent } from 'src/app/presentation/shared/settings-list-card/settings-list-card.component';
+import { ExportNotVerifiedNoticeComponent } from 'src/app/presentation/shared/export-not-verified-notice/export-not-verified-notice.component';
+import { EXPORT_NOT_LIVE_VERIFIED_KEYS } from 'src/app/domain/constants/export-not-live-verified.constants';
 import { DatevNumberFieldState } from './datev-number-field-state';
 import { FormatFamilyView } from './format-family-view';
 
@@ -45,7 +48,7 @@ const EMPTY_DATEV_FIELD: DatevNumberFieldState = { settingId: undefined, draft: 
   templateUrl: './export-formats-setting.component.html',
   styleUrls: ['./export-formats-setting.component.scss'],
   standalone: true,
-  imports: [TranslateModule, SettingsListCardComponent],
+  imports: [TranslateModule, SettingsListCardComponent, ExportNotVerifiedNoticeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExportFormatsSettingComponent implements OnInit {
@@ -67,6 +70,12 @@ export class ExportFormatsSettingComponent implements OnInit {
     [DatevNumberFields.Client]: false,
   });
   private queuedDatevCommits = new Set<DatevNumberField>();
+
+  public enabledFormatsLiveVerified = computed<boolean>(() =>
+    this.formats().filter((f) => f.enabled).every((f) => f.liveVerified === true),
+  );
+
+  public readonly notVerifiedBadgeKey = EXPORT_NOT_LIVE_VERIFIED_KEYS.badge;
 
   public datevEnabled = computed(() =>
     this.formats().some((f) => f.enabled && f.key.startsWith(DATEV_FORMAT_KEY_PREFIX)),
